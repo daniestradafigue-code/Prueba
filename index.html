@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Generador de QR para Pases</title>
+    <!-- Estilos base para un diseño limpio y responsivo -->
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: #f5f7fb;
+        color: #1f2a44;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #f5f7fb, #e9f0ff);
+      }
+
+      main {
+        width: min(920px, 92vw);
+        display: grid;
+        gap: 2rem;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        background: #ffffff;
+        padding: 2.5rem;
+        border-radius: 24px;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+      }
+
+      h1 {
+        margin: 0 0 0.5rem;
+        font-size: clamp(1.6rem, 2vw, 2.2rem);
+      }
+
+      p {
+        margin: 0 0 1.5rem;
+        color: #4b5563;
+        line-height: 1.5;
+      }
+
+      label {
+        font-weight: 600;
+        display: block;
+        margin-bottom: 0.5rem;
+      }
+
+      input[type="text"] {
+        width: 100%;
+        padding: 0.85rem 1rem;
+        border-radius: 12px;
+        border: 1px solid #d0d7e2;
+        font-size: 1rem;
+        outline: none;
+      }
+
+      input[type="text"]:focus {
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+      }
+
+      button {
+        margin-top: 1rem;
+        width: 100%;
+        padding: 0.9rem 1rem;
+        border: none;
+        border-radius: 12px;
+        background: #4f46e5;
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 16px rgba(79, 70, 229, 0.25);
+      }
+
+      .qr-panel {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        background: #f8fafc;
+        border-radius: 16px;
+        padding: 1.5rem;
+        min-height: 240px;
+      }
+
+      .qr-placeholder {
+        text-align: center;
+        color: #94a3b8;
+        font-size: 0.95rem;
+      }
+
+      #qr-container {
+        width: 220px;
+        height: 220px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #ffffff;
+        border-radius: 12px;
+        border: 1px dashed #cbd5f5;
+      }
+
+      .hint {
+        font-size: 0.85rem;
+        color: #6b7280;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section>
+        <h1>Genera tu pase de evento</h1>
+        <p>
+          Escribe el texto del pase, genera el QR y compártelo. El código lleva a
+          una página con el pase listo para mostrar en la entrada.
+        </p>
+        <!-- Campo de texto donde el usuario escribe el pase -->
+        <label for="passText">Texto del pase</label>
+        <input
+          id="passText"
+          type="text"
+          placeholder="Pase para 5 personas"
+          value="Pase para 5 personas"
+        />
+        <!-- Botón que dispara la generación del QR -->
+        <button id="generateBtn" type="button">Generar QR</button>
+      </section>
+
+      <section class="qr-panel">
+        <div id="qr-container">
+          <!-- Contenedor donde se insertará el QR dinámicamente -->
+          <span class="qr-placeholder">Aquí aparecerá tu QR</span>
+        </div>
+        <p class="hint">
+          Escanea el código para abrir el pase dinámico.
+        </p>
+      </section>
+    </main>
+
+    <!-- Librería ligera de QR desde CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+      // Referencias a los elementos principales de la interfaz.
+      const passInput = document.getElementById("passText");
+      const generateBtn = document.getElementById("generateBtn");
+      const qrContainer = document.getElementById("qr-container");
+
+      // Función que construye la URL de pase.html con el texto del pase.
+      const buildPassUrl = () => {
+        const text = passInput.value.trim() || "Pase para 1 persona";
+        const params = new URLSearchParams({ texto: text });
+        return `${window.location.origin}${window.location.pathname.replace("index.html", "")}pase.html?${params.toString()}`;
+      };
+
+      // Renderiza el QR usando la librería qrcode.js.
+      const renderQr = () => {
+        qrContainer.innerHTML = "";
+        const passUrl = buildPassUrl();
+        // Crea el QR en el contenedor indicado.
+        // eslint-disable-next-line no-new
+        new QRCode(qrContainer, {
+          text: passUrl,
+          width: 200,
+          height: 200,
+          colorDark: "#1f2a44",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.H,
+        });
+      };
+
+      // Evento click para generar el QR.
+      generateBtn.addEventListener("click", renderQr);
+
+      // Genera un QR inicial al cargar la página.
+      renderQr();
+    </script>
+  </body>
+</html>
